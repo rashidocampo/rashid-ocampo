@@ -488,3 +488,20 @@ body > footer { flex-shrink: 0; margin-top: auto; }
 .prose-post :where(p, li, blockquote):dir(rtl) {
   text-align: right;
 }
+
+/* Arabic quotation rendering: override generic article wrapping only for RTL content. */
+.prose-post :is(p, li, blockquote, h1, h2, h3)[dir="rtl"] {
+  direction: rtl;
+  unicode-bidi: isolate;
+  text-align: right;
+  overflow-wrap: normal;
+  word-break: normal;
+  font-family: "Amiri", serif;
+}
+.prose-post .arabic-run[dir="rtl"] {
+  direction: rtl;
+  unicode-bidi: isolate;
+  overflow-wrap: normal;
+  word-break: normal;
+  font-size: inherit;
+}
