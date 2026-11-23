@@ -34,7 +34,7 @@ const auto = (Tag: "p" | "h1" | "h2" | "h3" | "li" | "blockquote") => {
     // An RTL block already supplies the bidi context for its full passage.
     // Isolating fragments inside it can reorder them around neutral punctuation.
     return (
-      <Tag dir={arabic ? "rtl" : "ltr"} style={{ textAlign: arabic ? "right" : "left" }} {...props}>
+      <Tag {...props} dir={arabic ? "rtl" : "ltr"} lang={arabic ? "ar" : undefined} style={{ ...props.style, textAlign: arabic ? "right" : "left" }}>
         {arabic ? children : isolateArabic(children)}
       </Tag>
     );
