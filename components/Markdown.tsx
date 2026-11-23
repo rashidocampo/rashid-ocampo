@@ -9,11 +9,8 @@ function plainText(node: ReactNode): string {
   return "";
 }
 
-// Isolate Arabic runs inside mixed Tagalog/English paragraphs without altering stored text.
-// Qur'anic ornaments are kept with their Arabic run so the bidi algorithm does not
-// reorder them against surrounding Latin punctuation. Match bracketed excerpts
-// with an ellipsis before the ordinary Arabic run, which stops at the dots.
-const arabicRun = /((?:[«»﴿﴾]\s*)?(?:\.{3}|…)?\s*[\p{Script_Extensions=Arabic}\u200C\u200D]+(?:[\p{Script_Extensions=Arabic}\u200C\u200D\s،؛؟]*[\p{Script_Extensions=Arabic}\u200C\u200D])?(?:\s*(?:\.{3}|…))?\s*[«»﴿﴾]?)/gu;
+// Keep punctuation between Arabic words inside the same run in mixed-script text.
+const arabicRun = /((?:[«»﴿﴾]\s*)?(?:\.{3}|…)?\s*[\p{Script_Extensions=Arabic}\u200C\u200D]+(?:[\p{Script_Extensions=Arabic}\u200C\u200D\s،؛؟,:;.!?…()]*[\p{Script_Extensions=Arabic}\u200C\u200D])?(?:\s*(?:\.{3}|…))?\s*[«»﴿﴾]?)/gu;
 function isolateArabic(node: ReactNode): ReactNode {
   if (typeof node === "string") {
     return node.split(arabicRun).map((part, i) =>
@@ -34,7 +31,13 @@ const auto = (Tag: "p" | "h1" | "h2" | "h3" | "li" | "blockquote") => {
     const text = plainText(children).trim();
     const firstLetter = text.match(/[\p{L}]/u)?.[0] ?? "";
     const arabic = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/u.test(firstLetter);
-    return <Tag dir={arabic ? "rtl" : "ltr"} style={{ textAlign: arabic ? "right" : "left" }} {...props}>{isolateArabic(children)}</Tag>;
+    // An RTL block already supplies the bidi context for its full passage.
+    // Isolating fragments inside it can reorder them around neutral punctuation.
+    return (
+      <Tag dir={arabic ? "rtl" : "ltr"} style={{ textAlign: arabic ? "right" : "left" }} {...props}>
+        {arabic ? children : isolateArabic(children)}
+      </Tag>
+    );
   };
   return C;
 };
