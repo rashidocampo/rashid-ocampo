@@ -477,3 +477,14 @@ body > footer { flex-shrink: 0; margin-top: auto; }
   font-family: "Amiri", serif;
   white-space: normal;
 }
+
+/* Arabic passages: preserve word boundaries and quotation order on narrow screens. */
+.prose-post :where(p, li, blockquote, h1, h2, h3):dir(rtl),
+.prose-post .arabic-run {
+  overflow-wrap: normal;
+  word-break: normal;
+  line-break: auto;
+}
+.prose-post :where(p, li, blockquote):dir(rtl) {
+  text-align: right;
+}
