@@ -42,14 +42,13 @@ export default async function Home() {
           { "@context": "https://schema.org", "@type": "Person", name: st.siteName, url: SITE_URL, description: st.description, image: new URL(st.heroImage, SITE_URL).href },
         ]}
       />
-      {/* Opening: scrolling plays the Blue Lagoon flyover, then the name settles in behind the coast */}
+      {/* Opening: scrolling plays the Blue Lagoon flyover, then the name settles in at the centre */}
       <ScrollVideoHero
         videoSrc="/videos/blue-lagoon-scrub.mp4"
         mobileVideoSrc="/videos/blue-lagoon-scrub-mobile.mp4"
         poster="/images/blue-lagoon-poster.webp"
-        cutoutSrc="/images/blue-lagoon-coast.webp"
         lines={[
-          { eyebrow: st.greeting, text: "What are you really searching for?" },
+          { text: "What are you really searching for?" },
           { text: "I asked the same question. Islam answered." },
           { text: ["Dā‘ī", "Writer", "Motivational Speaker", "Traveler"] },
         ]}

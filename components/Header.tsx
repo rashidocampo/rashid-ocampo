@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import type { NavItem } from "@/lib/site";
 import { Search } from "./Icons";
 
@@ -13,9 +13,15 @@ export default function Header({ name, items, logoEnabled, logoImage }: { name: 
   const [scrolled, setScrolled] = useState(false);
   // On the home page the header floats, transparent, over the full-screen video hero,
   // and turns into a navy glass bar once the hero has scrolled away (as on almaqbaraproject.com).
-  const overlay = pathname === "/";
+  // Decided in the browser: the header is pre-rendered once for every page, so it
+  // can't know on the server which page carries the hero.
+  const [overlay, setOverlay] = useState(false);
+  useLayoutEffect(() => setOverlay(!!document.querySelector("[data-main-hero]")), [pathname]);
   const [pastHero, setPastHero] = useState(false);
-  const section = pathname.startsWith("/tag") ? "/blog" : pathname;
+  // Read the path after hydration too, so the active link is right on pre-rendered pages.
+  const [livePath, setLivePath] = useState("");
+  useLayoutEffect(() => setLivePath(pathname), [pathname]);
+  const section = livePath.startsWith("/tag") ? "/blog" : livePath;
   const isActive = (href: string) => (href === "/" ? section === "/" : section === href || section.startsWith(href + "/"));
 
   useEffect(() => setOpen(false), [pathname]);

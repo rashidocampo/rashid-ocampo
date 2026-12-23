@@ -128,8 +128,7 @@ export default function ScrollVideoHero({
         el.style.filter = `blur(${(1 - t) * 12}px)`;
         el.style.letterSpacing = `${(1 - t) * 0.12}em`;
       });
-      // A soft shade behind the lines keeps them readable over bright sand and surf; it lifts before the name arrives.
-      if (scrimRef.current) scrimRef.current.style.opacity = String(1 - clamp((p - (LINES_END - 0.03)) / 0.06, 0, 1));
+      // A soft shade behind the centre keeps the lines and the name readable over bright sand and surf.
       if (hintRef.current) hintRef.current.style.opacity = p > 0.01 ? "0" : "1";
       if (brandRef.current) {
         const t = clamp((p - TEXT_START) / (TEXT_END - TEXT_START), 0, 1);
@@ -250,7 +249,7 @@ export default function ScrollVideoHero({
         {/* The name: above the video, below the cutout, so the coast sits in front of it. */}
         <div
           ref={brandRef}
-          className="pointer-events-none absolute inset-0 z-[3] flex flex-col items-center justify-start px-[6%] pt-[17svh] text-center sm:z-[1] sm:pt-[16svh]"
+          className="pointer-events-none absolute inset-0 z-[4] flex flex-col items-center justify-center px-[6%] text-center"
           style={{ opacity: 0 }}
         >
           <h1
