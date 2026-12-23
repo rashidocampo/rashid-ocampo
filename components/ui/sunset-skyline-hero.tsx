@@ -38,8 +38,14 @@ export interface ScrollVideoHeroProps {
   scrollHint?: string;
   /** Scroll distance (px) needed to play the whole clip. */
   scrubDistance?: number;
-  /** Where the frame is anchored when cropped (phones crop the sides). Applied to video and cutout alike. */
-  objectPosition?: string;
+  /** Horizontal anchor (%) when the frame is cropped, as on phones. */
+  objectX?: number;
+  /** Anchor the frame pans to over the clip's last stretch, so the landing shot stays in view on phones. */
+  landingX?: number;
+  /** Full clip with sound, opened from a "Watch" button that appears with the name. */
+  watchSrc?: string;
+  watchPoster?: string;
+  watchLabel?: string;
 }
 
 // Progress breakpoints: the clip plays over the first 78% of the scroll,
@@ -63,7 +69,11 @@ export default function ScrollVideoHero({
   subline,
   scrollHint = "SCROLL",
   scrubDistance = 3200,
-  objectPosition = "30% 50%",
+  objectX = 50,
+  landingX = 50,
+  watchSrc,
+  watchPoster,
+  watchLabel = "Watch with sound",
 }: ScrollVideoHeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
@@ -74,6 +84,9 @@ export default function ScrollVideoHero({
   const cutoutRef = useRef<HTMLImageElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
+  const footScrimRef = useRef<HTMLDivElement>(null);
+  const watchRef = useRef<HTMLButtonElement>(null);
+  const [watching, setWatching] = useState(false);
   const [ready, setReady] = useState(false);
   const [reduced, setReduced] = useState(false);
 
@@ -109,6 +122,10 @@ export default function ScrollVideoHero({
           video.currentTime = t;
         }
       }
+      // The landing shot sits off-centre: on cropped (portrait) screens, pan to keep it in view.
+      const vt = clamp(p / VIDEO_END, 0, 1);
+      const k = clamp((vt - 0.86) / 0.12, 0, 1);
+      video.style.objectPosition = `${objectX + (landingX - objectX) * k}% 50%`;
       // Lines share the video's span of the scroll: each blurs in, holds, then blurs out
       // as the next arrives. The first is already showing when the page opens.
       const n = lineRefs.current.length;
@@ -128,7 +145,10 @@ export default function ScrollVideoHero({
         el.style.filter = `blur(${(1 - t) * 12}px)`;
         el.style.letterSpacing = `${(1 - t) * 0.12}em`;
       });
-      // A soft shade behind the centre keeps the lines and the name readable over bright sand and surf.
+      // A soft shade behind the centre keeps the lines readable; it hands over to a shade along the
+      // bottom where the name lands, so the face in the final shot stays clear.
+      if (scrimRef.current) scrimRef.current.style.opacity = String(1 - clamp((p - (LINES_END - 0.02)) / 0.06, 0, 1));
+      if (footScrimRef.current) footScrimRef.current.style.opacity = String(clamp((p - (TEXT_START - 0.04)) / 0.1, 0, 1));
       if (hintRef.current) hintRef.current.style.opacity = p > 0.01 ? "0" : "1";
       if (brandRef.current) {
         const t = clamp((p - TEXT_START) / (TEXT_END - TEXT_START), 0, 1);
@@ -137,6 +157,7 @@ export default function ScrollVideoHero({
         s.transform = `translateY(${(1 - t) * 16}px) scale(${0.98 + t * 0.02})`;
         s.filter = `blur(${(1 - t) * 6}px)`;
         s.letterSpacing = `${(1 - t) * 0.25}em`;
+        if (watchRef.current) watchRef.current.style.visibility = t > 0.6 ? "visible" : "hidden";
       }
       if (cutoutRef.current) {
         cutoutRef.current.style.opacity = String(clamp((p - CUTOUT_START) / (CUTOUT_END - CUTOUT_START), 0, 1));
@@ -218,9 +239,16 @@ export default function ScrollVideoHero({
       video.removeEventListener("loadeddata", onLoaded);
       video.removeEventListener("seeked", onSeeked);
     };
-  }, [videoSrc, mobileVideoSrc]);
+  }, [videoSrc, mobileVideoSrc, objectX, landingX]);
 
-  const fill: React.CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition };
+  useEffect(() => {
+    if (!watching) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setWatching(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [watching]);
+
+  const fill: React.CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: `${objectX}% 50%` };
 
   return (
     <section
@@ -249,12 +277,12 @@ export default function ScrollVideoHero({
         {/* The name: above the video, below the cutout, so the coast sits in front of it. */}
         <div
           ref={brandRef}
-          className="pointer-events-none absolute inset-0 z-[4] flex flex-col items-center justify-center px-[6%] text-center"
+          className="pointer-events-none absolute inset-0 z-[4] flex flex-col items-center justify-end px-[6%] pb-[14svh] text-center"
           style={{ opacity: 0 }}
         >
           <h1
             dir="auto"
-            className="font-display block text-[clamp(3.5rem,14vw,6.5rem)] text-paper sm:text-[min(7.6vw,14svh)]"
+            className="font-display block text-[clamp(3rem,13vw,5.5rem)] text-paper sm:text-[min(6.4vw,12svh)]"
             style={{
               fontWeight: "var(--display-weight, 700)" as React.CSSProperties["fontWeight"],
               lineHeight: 0.92,
@@ -269,6 +297,20 @@ export default function ScrollVideoHero({
               {subline}
             </span>
           )}
+          {watchSrc && (
+            <button
+              ref={watchRef}
+              type="button"
+              onClick={() => setWatching(true)}
+              className="pointer-events-auto mt-7 inline-flex items-center gap-3 rounded-full bg-paper/95 py-2.5 pe-6 ps-2.5 text-[0.95rem] font-semibold text-navy-950 shadow-[0_10px_40px_-12px_rgb(16_31_56/0.6)] transition-transform duration-300 hover:scale-[1.04] active:scale-[0.98]"
+              style={{ visibility: "hidden" }}
+            >
+              <span className="flex size-9 items-center justify-center rounded-full bg-royal text-white">
+                <svg viewBox="0 0 16 16" className="ms-0.5 size-3.5" fill="currentColor" aria-hidden><path d="M4 2.5v11l9-5.5z" /></svg>
+              </span>
+              {watchLabel}
+            </button>
+          )}
         </div>
 
         {cutoutSrc && (
@@ -280,6 +322,13 @@ export default function ScrollVideoHero({
           aria-hidden
           className="pointer-events-none absolute inset-0 z-[3]"
           style={{ background: "linear-gradient(180deg, rgb(16 31 56 / 0.35), rgb(16 31 56 / 0) 30%, rgb(16 31 56 / 0.1) 70%, rgb(16 31 56 / 0.5))" }}
+        />
+
+        <div
+          ref={footScrimRef}
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-[3]"
+          style={{ opacity: 0, background: "linear-gradient(180deg, transparent 40%, rgb(16 31 56 / 0.35) 62%, rgb(16 31 56 / 0.8) 100%)" }}
         />
 
         <div
@@ -347,6 +396,25 @@ export default function ScrollVideoHero({
           .svh-bounce { animation: svh-bounce 1.6s ease-in-out infinite }
         `}</style>
       </div>
+      {watching && watchSrc && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={watchLabel}
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-navy-950/92 p-4 backdrop-blur-sm sm:p-10"
+          onClick={(e) => e.target === e.currentTarget && setWatching(false)}
+        >
+          <button
+            type="button"
+            onClick={() => setWatching(false)}
+            className="absolute end-4 top-4 rounded-full px-4 py-2 text-sm font-semibold text-paper/85 transition-colors hover:bg-white/10 hover:text-paper"
+            autoFocus
+          >
+            Close ✕
+          </button>
+          <video src={watchSrc} poster={watchPoster} controls autoPlay playsInline className="max-h-full w-full max-w-5xl rounded-xl bg-black shadow-2xl" />
+        </div>
+      )}
     </section>
   );
 }
