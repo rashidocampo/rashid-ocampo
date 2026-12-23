@@ -250,17 +250,19 @@ export default function ScrollVideoHero({
 
   const fill: React.CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: `${objectX}% 50%` };
 
+  // Sized to the large viewport (lvh): on phones the address bar collapses while scrolling,
+  // and a small-viewport height would leave a strip of page showing under the video.
   return (
     <section
       ref={sectionRef}
       aria-label={brandMark}
       data-main-hero
       className="relative bg-navy-950"
-      style={{ height: reduced ? undefined : `calc(100svh + ${scrubDistance}px)` }}
+      style={{ height: reduced ? undefined : `calc(100lvh + ${scrubDistance}px)` }}
     >
       <div
         ref={stickyRef}
-        className="sticky top-0 h-svh overflow-hidden bg-navy-950"
+        className="sticky top-0 h-lvh overflow-hidden bg-navy-950"
       >
         <video
           ref={videoRef}
@@ -377,7 +379,7 @@ export default function ScrollVideoHero({
           <div
             ref={hintRef}
             aria-hidden
-            className="pointer-events-none absolute bottom-[clamp(20px,6vh,48px)] left-1/2 z-[4] flex -translate-x-1/2 flex-col items-center gap-2 text-paper/75 transition-opacity duration-500"
+            className="pointer-events-none absolute bottom-[calc(100lvh-100svh+clamp(20px,5svh,44px))] left-1/2 z-[4] flex -translate-x-1/2 flex-col items-center gap-2 text-paper/75 transition-opacity duration-500"
             style={{ fontSize: "0.75rem", fontWeight: 600, letterSpacing: "0.3em" }}
           >
             <span>{scrollHint}</span>
