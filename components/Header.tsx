@@ -17,6 +17,12 @@ export default function Header({ name, items, logoEnabled, logoImage }: { name: 
   // can't know on the server which page carries the hero.
   const [overlay, setOverlay] = useState(false);
   useLayoutEffect(() => setOverlay(!!document.querySelector("[data-main-hero]")), [pathname]);
+  // Fade only on scroll; the first switch into the floating style happens at once.
+  const [animate, setAnimate] = useState(false);
+  useEffect(() => {
+    let id = requestAnimationFrame(() => { id = requestAnimationFrame(() => setAnimate(true)); });
+    return () => cancelAnimationFrame(id);
+  }, []);
   const [pastHero, setPastHero] = useState(false);
   // Read the path after hydration too, so the active link is right on pre-rendered pages.
   const [livePath, setLivePath] = useState("");
@@ -55,7 +61,7 @@ export default function Header({ name, items, logoEnabled, logoImage }: { name: 
   return (
     <>
     <header
-      className={`top-0 z-50 transition-[background-color,box-shadow,backdrop-filter,color] duration-500 ${
+      className={`top-0 z-50 ${animate ? "transition-[background-color,box-shadow,backdrop-filter,color] duration-500" : ""} ${
         overlay
           ? `fixed inset-x-0 text-paper ${glass ? "bg-navy-950/85 shadow-[0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-md" : "bg-transparent"}`
           : `sticky bg-paper/90 backdrop-blur-md ${scrolled ? "shadow-[0_10px_30px_-20px_rgb(16_31_56/0.5)]" : ""}`
