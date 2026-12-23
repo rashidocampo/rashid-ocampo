@@ -284,18 +284,17 @@ export default function ScrollVideoHero({
         >
           <h1
             dir="auto"
-            className="font-display block text-[clamp(3rem,13vw,5.5rem)] text-paper sm:text-[min(6.4vw,12svh)]"
+            className="font-display block max-w-[22ch] text-balance text-paper text-[clamp(1.9rem,6.4vw,2.6rem)] leading-[1.08] sm:max-w-[26ch] sm:text-[clamp(2.4rem,4.4vw,4.4rem)]"
             style={{
               fontWeight: "var(--display-weight, 700)" as React.CSSProperties["fontWeight"],
-              lineHeight: 0.92,
-              letterSpacing: "-0.01em",
-              textShadow: "0 8px 60px rgb(16 31 56 / 0.45)",
+              letterSpacing: "-0.015em",
+              textShadow: "0 2px 6px rgb(16 31 56 / 0.55), 0 8px 40px rgb(16 31 56 / 0.6)",
             }}
           >
             {brandMark}
           </h1>
           {subline && (
-            <span dir="auto" className="font-display mt-3 block text-paper/90" style={{ fontSize: "clamp(1.25rem, 2.6vw, 2.25rem)", textShadow: "0 4px 24px rgb(16 31 56 / 0.6)" }}>
+            <span dir="auto" className="font-display mt-3 block text-paper/90 text-[clamp(1.9rem,6.4vw,2.6rem)] leading-[1.08] sm:text-[clamp(2.4rem,4.4vw,4.4rem)]" style={{ fontWeight: "var(--display-weight, 700)" as React.CSSProperties["fontWeight"], letterSpacing: "-0.015em", textShadow: "0 2px 6px rgb(16 31 56 / 0.55), 0 8px 40px rgb(16 31 56 / 0.6)" }}>
               {subline}
             </span>
           )}

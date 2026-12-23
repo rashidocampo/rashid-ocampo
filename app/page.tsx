@@ -51,10 +51,9 @@ export default async function Home() {
         lines={[
           { text: "What are you really searching for?" },
           { text: "I asked the same question. Islam answered." },
-          { text: ["Dā‘ī", "Writer", "Motivational Speaker", "Traveler"] },
+          { text: "Now the question is yours to answer." },
         ]}
-        brandMark={st.heroTitle || st.siteName}
-        subline={st.tagline}
+        brandMark={`Welcome to the ${st.heroTitle || st.siteName} website`}
       />
 
       {/* Featured video */}
