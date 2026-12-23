@@ -7,6 +7,7 @@ import { Arrow, Play, TagIcon } from "@/components/Icons";
 import JsonLd from "@/components/JsonLd";
 import HomeEditorialPost from "@/components/HomeEditorialPost";
 import SplitText from "@/components/SplitText";
+import ScrollVideoHero from "@/components/ui/sunset-skyline-hero";
 import { getPosts, getSettings, getTags } from "@/lib/data";
 import { defaultSettings, heroImageStyle, SITE_URL, youtubeId } from "@/lib/site";
 
@@ -42,6 +43,17 @@ export default async function Home() {
           { "@context": "https://schema.org", "@type": "Person", name: st.siteName, url: SITE_URL, description: st.description, image: new URL(st.heroImage, SITE_URL).href },
         ]}
       />
+      {/* Opening: scrolling plays the Blue Lagoon flyover, then the name settles in behind the coast */}
+      <ScrollVideoHero
+        videoSrc="/videos/blue-lagoon-scrub.mp4"
+        mobileVideoSrc="/videos/blue-lagoon-scrub-mobile.mp4"
+        poster="/images/blue-lagoon-poster.webp"
+        cutoutSrc="/images/blue-lagoon-coast.webp"
+        title={st.greeting}
+        brandMark={st.heroTitle || st.siteName}
+        subline={st.tagline}
+      />
+
       {/* Hero: the photo fills the left and fades into the paper; the words sit on the right */}
       <section className="hero relative isolate overflow-hidden bg-paper" data-parallax-root>
         <div className="pattern pointer-events-none absolute -right-[10%] -top-[35%] -z-10 aspect-square w-[40rem] bg-royal opacity-[0.07]" data-parallax="0.25" aria-hidden />
