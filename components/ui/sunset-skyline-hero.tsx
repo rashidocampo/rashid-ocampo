@@ -73,6 +73,7 @@ export default function ScrollVideoHero({
   const brandRef = useRef<HTMLDivElement>(null);
   const cutoutRef = useRef<HTMLImageElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  const scrimRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [reduced, setReduced] = useState(false);
 
@@ -127,6 +128,8 @@ export default function ScrollVideoHero({
         el.style.filter = `blur(${(1 - t) * 12}px)`;
         el.style.letterSpacing = `${(1 - t) * 0.12}em`;
       });
+      // A soft shade behind the lines keeps them readable over bright sand and surf; it lifts before the name arrives.
+      if (scrimRef.current) scrimRef.current.style.opacity = String(1 - clamp((p - (LINES_END - 0.03)) / 0.06, 0, 1));
       if (hintRef.current) hintRef.current.style.opacity = p > 0.01 ? "0" : "1";
       if (brandRef.current) {
         const t = clamp((p - TEXT_START) / (TEXT_END - TEXT_START), 0, 1);
@@ -224,12 +227,13 @@ export default function ScrollVideoHero({
     <section
       ref={sectionRef}
       aria-label={brandMark}
+      data-main-hero
       className="relative bg-navy-950"
       style={{ height: reduced ? undefined : `calc(100svh + ${scrubDistance}px)` }}
     >
       <div
         ref={stickyRef}
-        className="sticky top-16 h-[calc(100svh-4rem)] overflow-hidden bg-navy-950 sm:top-[4.75rem] sm:h-[calc(100svh-4.75rem)]"
+        className="sticky top-0 h-svh overflow-hidden bg-navy-950"
       >
         <video
           ref={videoRef}
@@ -246,10 +250,10 @@ export default function ScrollVideoHero({
         {/* The name: above the video, below the cutout, so the coast sits in front of it. */}
         <div
           ref={brandRef}
-          className="pointer-events-none absolute inset-0 z-[1] flex flex-col items-center justify-start px-[6%] pt-[11svh] text-center sm:pt-[16svh]"
+          className="pointer-events-none absolute inset-0 z-[3] flex flex-col items-center justify-start px-[6%] pt-[17svh] text-center sm:z-[1] sm:pt-[16svh]"
           style={{ opacity: 0 }}
         >
-          <span
+          <h1
             dir="auto"
             className="font-display block text-[clamp(3.5rem,14vw,6.5rem)] text-paper sm:text-[min(7.6vw,14svh)]"
             style={{
@@ -260,7 +264,7 @@ export default function ScrollVideoHero({
             }}
           >
             {brandMark}
-          </span>
+          </h1>
           {subline && (
             <span dir="auto" className="font-display mt-3 block italic text-paper/90" style={{ fontSize: "clamp(1.25rem, 2.6vw, 2.25rem)", textShadow: "0 4px 24px rgb(16 31 56 / 0.6)" }}>
               {subline}
@@ -279,6 +283,13 @@ export default function ScrollVideoHero({
           style={{ background: "linear-gradient(180deg, rgb(16 31 56 / 0.35), rgb(16 31 56 / 0) 30%, rgb(16 31 56 / 0.1) 70%, rgb(16 31 56 / 0.5))" }}
         />
 
+        <div
+          ref={scrimRef}
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-[3]"
+          style={{ background: "radial-gradient(ellipse 70% 42% at 50% 52%, rgb(16 31 56 / 0.62), rgb(16 31 56 / 0.28) 55%, transparent 80%)" }}
+        />
+
         {lines.map((line, i) => (
           <div
             key={i}
@@ -295,7 +306,7 @@ export default function ScrollVideoHero({
             <span
               dir="auto"
               className={`font-display block ${Array.isArray(line.text) ? "lg:max-w-none" : ""} max-w-[22ch] text-balance text-paper text-[clamp(1.9rem,6.4vw,2.6rem)] leading-[1.08] sm:max-w-[26ch] sm:text-[clamp(2.4rem,4.4vw,4.4rem)]`}
-              style={{ fontWeight: "var(--display-weight, 700)" as React.CSSProperties["fontWeight"], letterSpacing: "-0.015em", textShadow: "0 6px 40px rgb(16 31 56 / 0.55)" }}
+              style={{ fontWeight: "var(--display-weight, 700)" as React.CSSProperties["fontWeight"], letterSpacing: "-0.015em", textShadow: "0 2px 6px rgb(16 31 56 / 0.55), 0 8px 40px rgb(16 31 56 / 0.6)" }}
             >
               {Array.isArray(line.text) ? (
                 // Phones stack the words; wider screens set them in one line with dots between.

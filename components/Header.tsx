@@ -11,16 +11,30 @@ export default function Header({ name, items, logoEnabled, logoImage }: { name: 
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  // On the home page the header floats, transparent, over the full-screen video hero,
+  // and turns into a navy glass bar once the hero has scrolled away (as on almaqbaraproject.com).
+  const overlay = pathname === "/";
+  const [pastHero, setPastHero] = useState(false);
   const section = pathname.startsWith("/tag") ? "/blog" : pathname;
   const isActive = (href: string) => (href === "/" ? section === "/" : section === href || section.startsWith(href + "/"));
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 8);
+      const hero = document.querySelector<HTMLElement>("[data-main-hero]");
+      setPastHero(hero ? hero.getBoundingClientRect().bottom < 120 : true);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [pathname]);
+  const glass = overlay && (pastHero || open);
+  const clear = overlay && !glass;
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -34,7 +48,14 @@ export default function Header({ name, items, logoEnabled, logoImage }: { name: 
 
   return (
     <>
-    <header className={`sticky top-0 z-50 bg-paper/90 backdrop-blur-md transition-shadow duration-300 ${scrolled ? "shadow-[0_10px_30px_-20px_rgb(16_31_56/0.5)]" : ""}`}>
+    <header
+      className={`top-0 z-50 transition-[background-color,box-shadow,backdrop-filter,color] duration-500 ${
+        overlay
+          ? `fixed inset-x-0 text-paper ${glass ? "bg-navy-950/85 shadow-[0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-md" : "bg-transparent"}`
+          : `sticky bg-paper/90 backdrop-blur-md ${scrolled ? "shadow-[0_10px_30px_-20px_rgb(16_31_56/0.5)]" : ""}`
+      }`}
+      style={clear ? { textShadow: "0 1px 12px rgb(16 31 56 / 0.45)" } : undefined}
+    >
       <div className="wrap flex h-16 min-w-0 items-center justify-between gap-2 sm:h-[4.75rem] sm:gap-4">
         <Link href="/" className="group flex min-w-0 flex-1 items-center gap-2 overflow-hidden sm:gap-2.5">
           {logoEnabled && <Image
@@ -57,13 +78,13 @@ export default function Header({ name, items, logoEnabled, logoImage }: { name: 
               href={it.href}
               aria-current={isActive(it.href) ? "page" : undefined}
               className={`flex min-h-9 items-center rounded-full px-4 text-base transition-colors duration-300 ${
-                isActive(it.href) ? "bg-royal text-white" : "hover:bg-royal/12 hover:text-royal"
+                isActive(it.href) ? "bg-royal text-white" : overlay ? "text-paper/85 hover:bg-white/12 hover:text-white" : "hover:bg-royal/12 hover:text-royal"
               }`}
             >
               {it.label}
             </Link>
           ))}
-          <Link href="/blog" aria-label="Search posts" className="ms-3 flex h-10 w-10 items-center justify-center rounded-full transition duration-300 hover:bg-royal/12 hover:text-royal">
+          <Link href="/blog" aria-label="Search posts" className={`ms-3 flex h-10 w-10 items-center justify-center rounded-full transition duration-300 ${overlay ? "hover:bg-white/12" : "hover:bg-royal/12 hover:text-royal"}`}>
             <Search className="h-6 w-6" />
           </Link>
         </nav>
@@ -71,8 +92,8 @@ export default function Header({ name, items, logoEnabled, logoImage }: { name: 
         <button type="button" className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-lg px-2 text-sm md:hidden" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}>
           {open ? "Close" : "Menu"}
           <span aria-hidden className="relative block h-3 w-5">
-            <span className={`absolute inset-x-0 top-0 h-[1.5px] bg-navy-900 transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${open ? "translate-y-[5.5px] rotate-45" : ""}`} />
-            <span className={`absolute inset-x-0 bottom-0 h-[1.5px] bg-navy-900 transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${open ? "-translate-y-[5px] -rotate-45" : ""}`} />
+            <span className={`absolute inset-x-0 top-0 h-[1.5px] ${overlay ? "bg-paper" : "bg-navy-900"} transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${open ? "translate-y-[5.5px] rotate-45" : ""}`} />
+            <span className={`absolute inset-x-0 bottom-0 h-[1.5px] ${overlay ? "bg-paper" : "bg-navy-900"} transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${open ? "-translate-y-[5px] -rotate-45" : ""}`} />
           </span>
         </button>
       </div>
