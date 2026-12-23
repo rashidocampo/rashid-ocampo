@@ -49,7 +49,11 @@ export default async function Home() {
         mobileVideoSrc="/videos/blue-lagoon-scrub-mobile.mp4"
         poster="/images/blue-lagoon-poster.webp"
         cutoutSrc="/images/blue-lagoon-coast.webp"
-        title={st.greeting}
+        lines={[
+          { eyebrow: st.greeting, text: "Welcome to the official home of Rashid Ocampo" },
+          { text: ["Dā‘ī", "Writer", "Motivational Speaker", "Traveler"] },
+          { text: "One place for every project on my mind" },
+        ]}
         brandMark={st.heroTitle || st.siteName}
         subline={st.tagline}
       />

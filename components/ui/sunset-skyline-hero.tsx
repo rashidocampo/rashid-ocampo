@@ -17,6 +17,11 @@ import { useEffect, useRef, useState } from "react";
 // scrolling work natively, and the site's header stays in place.
 // ─────────────────────────────────────────────────────────────
 
+export interface HeroLine {
+  eyebrow?: string;
+  text: string | string[];
+}
+
 export interface ScrollVideoHeroProps {
   videoSrc: string;
   /** Smaller encode for phones; falls back to videoSrc. */
@@ -24,8 +29,8 @@ export interface ScrollVideoHeroProps {
   poster?: string;
   /** Transparent PNG/WebP of the foreground, cropped identically to the video's last frame. */
   cutoutSrc?: string;
-  /** Line shown over the opening frames. */
-  title?: string;
+  /** Centered lines that take turns over the footage as it plays. A list of words is shown as "a · b · c". */
+  lines?: HeroLine[];
   /** Name that composes in behind the cutout at the end. */
   brandMark: string;
   /** Small line under the name. */
@@ -40,6 +45,7 @@ export interface ScrollVideoHeroProps {
 // Progress breakpoints: the clip plays over the first 78% of the scroll,
 // the last part is spent on the reveal.
 const VIDEO_END = 0.78;
+const LINES_END = 0.74;
 const TEXT_START = 0.8;
 const TEXT_END = 0.93;
 const CUTOUT_START = 0.85;
@@ -52,7 +58,7 @@ export default function ScrollVideoHero({
   mobileVideoSrc,
   poster,
   cutoutSrc,
-  title,
+  lines = [],
   brandMark,
   subline,
   scrollHint = "SCROLL",
@@ -62,7 +68,7 @@ export default function ScrollVideoHero({
   const sectionRef = useRef<HTMLElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const titleRef = useRef<HTMLDivElement>(null);
+  const lineRefs = useRef<(HTMLDivElement | null)[]>([]);
   const hintRef = useRef<HTMLDivElement>(null);
   const brandRef = useRef<HTMLDivElement>(null);
   const cutoutRef = useRef<HTMLImageElement>(null);
@@ -102,13 +108,25 @@ export default function ScrollVideoHero({
           video.currentTime = t;
         }
       }
-      if (titleRef.current) {
-        const t = 1 - clamp(p / 0.3, 0, 1);
-        const s = titleRef.current.style;
-        s.opacity = String(t);
-        s.transform = `translateY(${(1 - t) * -24}px) scale(${0.96 + t * 0.04})`;
-        s.filter = `blur(${(1 - t) * 10}px)`;
-      }
+      // Lines share the video's span of the scroll: each blurs in, holds, then blurs out
+      // as the next arrives. The first is already showing when the page opens.
+      const n = lineRefs.current.length;
+      lineRefs.current.forEach((el, i) => {
+        if (!el) return;
+        const slot = LINES_END / n;
+        const a = i * slot;
+        const b = a + slot;
+        const fade = slot * 0.28;
+        const fadeIn = i === 0 ? 1 : clamp((p - a) / fade, 0, 1);
+        const fadeOut = 1 - clamp((p - (b - fade)) / fade, 0, 1);
+        const t = Math.min(fadeIn, fadeOut);
+        const leaving = p > b - fade;
+        el.style.opacity = String(t);
+        el.style.visibility = t < 0.01 ? "hidden" : "visible";
+        el.style.transform = `translateY(${(1 - t) * (leaving ? -28 : 28)}px) scale(${0.97 + t * 0.03})`;
+        el.style.filter = `blur(${(1 - t) * 12}px)`;
+        el.style.letterSpacing = `${(1 - t) * 0.12}em`;
+      });
       if (hintRef.current) hintRef.current.style.opacity = p > 0.01 ? "0" : "1";
       if (brandRef.current) {
         const t = clamp((p - TEXT_START) / (TEXT_END - TEXT_START), 0, 1);
@@ -228,12 +246,12 @@ export default function ScrollVideoHero({
         {/* The name: above the video, below the cutout, so the coast sits in front of it. */}
         <div
           ref={brandRef}
-          className="pointer-events-none absolute inset-0 z-[1] flex flex-col items-center justify-start px-[6%] pt-[20svh] text-center sm:items-end sm:pt-[16svh] sm:pr-[5%] sm:text-right"
+          className="pointer-events-none absolute inset-0 z-[1] flex flex-col items-center justify-start px-[6%] pt-[11svh] text-center sm:pt-[16svh]"
           style={{ opacity: 0 }}
         >
           <span
             dir="auto"
-            className="font-display block text-[clamp(3.5rem,14vw,6.5rem)] text-paper sm:text-[min(9.5vw,17svh)]"
+            className="font-display block text-[clamp(3.5rem,14vw,6.5rem)] text-paper sm:text-[min(7.6vw,14svh)]"
             style={{
               fontWeight: "var(--display-weight, 700)" as React.CSSProperties["fontWeight"],
               lineHeight: 0.92,
@@ -261,13 +279,40 @@ export default function ScrollVideoHero({
           style={{ background: "linear-gradient(180deg, rgb(16 31 56 / 0.35), rgb(16 31 56 / 0) 30%, rgb(16 31 56 / 0.1) 70%, rgb(16 31 56 / 0.5))" }}
         />
 
-        {title && (
-          <div ref={titleRef} className="pointer-events-none absolute inset-0 z-[3] flex items-center justify-center px-[6%] text-center">
-            <span dir="auto" className="caps text-paper" style={{ fontSize: "clamp(0.95rem, 2.2vw, 1.6rem)", letterSpacing: "0.35em", textShadow: "0 4px 30px rgb(16 31 56 / 0.6)" }}>
-              {title}
+        {lines.map((line, i) => (
+          <div
+            key={i}
+            ref={(el) => { lineRefs.current[i] = el; }}
+            className="pointer-events-none absolute inset-0 z-[3] flex flex-col items-center justify-center px-[7%] text-center"
+            style={{ opacity: i === 0 ? 1 : 0, visibility: i === 0 ? "visible" : "hidden" }}
+            aria-hidden={i > 0 || undefined}
+          >
+            {line.eyebrow && (
+              <span dir="auto" className="caps mb-5 block text-paper/85" style={{ letterSpacing: "0.38em", textShadow: "0 2px 18px rgb(16 31 56 / 0.6)" }}>
+                {line.eyebrow}
+              </span>
+            )}
+            <span
+              dir="auto"
+              className={`font-display block ${Array.isArray(line.text) ? "lg:max-w-none" : ""} max-w-[22ch] text-balance text-paper text-[clamp(1.9rem,6.4vw,2.6rem)] leading-[1.08] sm:max-w-[26ch] sm:text-[clamp(2.4rem,4.4vw,4.4rem)]`}
+              style={{ fontWeight: "var(--display-weight, 700)" as React.CSSProperties["fontWeight"], letterSpacing: "-0.015em", textShadow: "0 6px 40px rgb(16 31 56 / 0.55)" }}
+            >
+              {Array.isArray(line.text) ? (
+                // Phones stack the words; wider screens set them in one line with dots between.
+                <span className="flex flex-col items-center gap-y-1 lg:flex-row lg:flex-nowrap lg:justify-center lg:gap-x-[0.45em] lg:text-[clamp(2rem,3.1vw,3.4rem)]">
+                  {line.text.map((w, j) => (
+                    <span key={j} className="inline-flex items-center gap-x-[0.45em] whitespace-nowrap">
+                      {j > 0 && <span aria-hidden className="hidden h-[0.16em] w-[0.16em] rounded-full bg-paper/70 lg:inline-block" />}
+                      {w}
+                    </span>
+                  ))}
+                </span>
+              ) : (
+                line.text
+              )}
             </span>
           </div>
-        )}
+        ))}
 
         {!reduced && (
           <div
