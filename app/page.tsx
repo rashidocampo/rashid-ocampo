@@ -42,12 +42,11 @@ export default async function Home() {
           { "@context": "https://schema.org", "@type": "Person", name: st.siteName, url: SITE_URL, description: st.description, image: new URL(st.heroImage, SITE_URL).href },
         ]}
       />
-      {/* Opening: scrolling plays the Blue Lagoon flyover, which lands on Rashid on the beach; then his name */}
+      {/* Opening: scrolling plays the drone following Rashid along the hill trail; then his name */}
       <ScrollVideoHero
-        videoSrc="/videos/blue-lagoon-hero.mp4"
-        mobileVideoSrc="/videos/blue-lagoon-hero-mobile.mp4"
-        poster="/images/blue-lagoon-poster.webp"
-        landingX={74}
+        videoSrc="/videos/drone-hero.mp4"
+        mobileVideoSrc="/videos/drone-hero-mobile.mp4"
+        poster="/images/drone-hero-poster.webp"
         lines={[
           { text: "What are you really searching for?" },
           { text: "I asked the same question. Islam answered." },
