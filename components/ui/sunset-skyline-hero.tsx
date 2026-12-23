@@ -265,7 +265,7 @@ export default function ScrollVideoHero({
             {brandMark}
           </h1>
           {subline && (
-            <span dir="auto" className="font-display mt-3 block italic text-paper/90" style={{ fontSize: "clamp(1.25rem, 2.6vw, 2.25rem)", textShadow: "0 4px 24px rgb(16 31 56 / 0.6)" }}>
+            <span dir="auto" className="font-display mt-3 block text-paper/90" style={{ fontSize: "clamp(1.25rem, 2.6vw, 2.25rem)", textShadow: "0 4px 24px rgb(16 31 56 / 0.6)" }}>
               {subline}
             </span>
           )}

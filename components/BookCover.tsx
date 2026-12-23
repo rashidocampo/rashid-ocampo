@@ -14,7 +14,7 @@ export default function BookCover({ book, sizes = "240px", priority = false }: {
           <span className="absolute inset-[9%] flex flex-col items-center border border-white/45 bg-navy-950/35 px-3 text-center text-white backdrop-blur-[1px]">
             <span className="flex flex-1 flex-col justify-center">
               <span dir="auto" className="font-display text-[clamp(1.1rem,0.8rem+1vw,1.6rem)] font-bold leading-tight">{book.title}</span>
-              {book.subtitle && <span dir="auto" className="mt-2 text-[0.8125rem] italic leading-snug text-white/85">{book.subtitle}</span>}
+              {book.subtitle && <span dir="auto" className="mt-2 text-[0.8125rem] leading-snug text-white/85">{book.subtitle}</span>}
             </span>
             {book.author && <span dir="auto" className="pb-3 text-[0.6875rem] uppercase tracking-[0.2em] text-white/80">{book.author}</span>}
           </span>

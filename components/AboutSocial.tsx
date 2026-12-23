@@ -10,7 +10,7 @@ const items = [
 ] as const;
 export default function AboutSocial({ settings }: { settings: Settings }) {
  return <section className="mt-12 border-t border-royal/30 pt-12 sm:mt-20 sm:pt-16">
-  <div className="mb-8 max-w-2xl"><p className="caps text-royal">Find my work</p><h2 className="font-display mt-3 text-4xl italic">Connect &amp; Follow</h2><p className="mt-3 leading-relaxed">Lectures, articles, educational materials, and community updates across my official platforms.</p></div>
+  <div className="mb-8 max-w-2xl"><p className="caps text-royal">Find my work</p><h2 className="font-display mt-3 text-4xl">Connect &amp; Follow</h2><p className="mt-3 leading-relaxed">Lectures, articles, educational materials, and community updates across my official platforms.</p></div>
   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{items.map((item,i)=>{
     const url=item.key ? settings[item.key as keyof Settings] : "";
     const valid=typeof url==="string" && /^https?:\/\//.test(url);

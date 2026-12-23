@@ -41,7 +41,7 @@ export default function ContactForm({ subjects }: { subjects: string[] }) {
     try { if (widgetRef.current !== null) window.turnstile?.reset(widgetRef.current); } catch {} setToken(""); setBusy(false);
   }
   return <form onSubmit={submit} className="space-y-5 rounded-3xl border border-royal/25 bg-paper-2 p-6 shadow-[0_18px_45px_-35px_rgba(16,31,56,0.3)] sm:p-9">
-    <h2 className="font-display border-b border-royal/20 pb-5 text-3xl italic text-navy-900">Send a Message</h2>
+    <h2 className="font-display border-b border-royal/20 pb-5 text-3xl text-navy-900">Send a Message</h2>
     <div><label htmlFor="contact-name" className="mb-1 block font-semibold">Your Name *</label><input id="contact-name" name="name" className="field" required minLength={2} maxLength={100} autoComplete="name" /></div>
     <div><label htmlFor="contact-email" className="mb-1 block font-semibold">Your Email *</label><input id="contact-email" name="email" type="email" className="field" required maxLength={254} autoComplete="email" /></div>
     <div><label htmlFor="contact-subject" className="mb-1 block font-semibold">Subject *</label><select id="contact-subject" name="subject" className="field" required><option value="">Select a subject</option>{subjects.map(s=><option key={s} value={s}>{s}</option>)}</select></div>

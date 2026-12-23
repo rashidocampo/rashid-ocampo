@@ -44,7 +44,7 @@ export default async function BookPage({ params }: Props) {
               <Arrow className="h-4 w-4 rotate-180" /> {st.booksTitle}
             </Link>
             <h1 dir="auto" className="display-lg mt-2" data-hero="1" data-hero-kind="words"><SplitText text={book.title} /></h1>
-            {book.subtitle && <p dir="auto" className="font-display mt-2 text-[clamp(1.375rem,1.1rem+1vw,1.875rem)] italic text-royal" data-hero="2">{book.subtitle}</p>}
+            {book.subtitle && <p dir="auto" className="font-display mt-2 text-[clamp(1.375rem,1.1rem+1vw,1.875rem)] text-royal" data-hero="2">{book.subtitle}</p>}
             {book.author && <p dir="auto" className="mt-4 text-navy-800" data-hero="2">by {book.author}</p>}
             {first && (
               <div className="mt-7" data-hero="3">
