@@ -150,7 +150,7 @@ export const defaultSettings: Settings = {
   videoBlurb: "A short story of how Allah guided me back to Islam, and what I learned along the way.",
   youtubeUrl: "",
   footerHeading: "Stay Connected",
-  headlineFont: "finlandica",
+  headlineFont: "openSans",
   headingOnlyFont: "",
   taglineHighlight: false,
   footerImage: "",
@@ -254,13 +254,14 @@ export const youtubeId = (url: string) => {
 
 /** Typefaces the owner can switch the whole site to. Arabic always uses Amiri. */
 export const headlineFonts = {
+  openSans: { label: "Open Sans (clear, very readable — default)", family: '"Open Sans Variable", "Open Sans", Helvetica, Arial, "Amiri", sans-serif', weight: 700, bodyWeight: 400, tracking: "-0.01em" },
   finlandica: { label: "Finlandica Headline (clean modern sans)", family: '"Finlandica Headline", "Helvetica Neue", Arial, "Amiri", sans-serif', weight: 700, bodyWeight: 400, tracking: "-0.012em" },
   bungeeInline: { label: "Bungee Inline (decorative display)", family: '"Bungee Inline", "Finlandica Headline", "Amiri", sans-serif', weight: 400, bodyWeight: 400, tracking: "0em" },
   serif: { label: "Newsreader (classic serif)", family: '"Newsreader Variable", Georgia, "Amiri", serif', weight: 600, bodyWeight: 400, tracking: "-0.015em" },
   literata: { label: "Literata (book serif, easy to read)", family: '"Literata Variable", Georgia, "Amiri", serif', weight: 650, bodyWeight: 400, tracking: "-0.015em" },
 } as const;
 export type FontKey = keyof typeof headlineFonts;
-export const siteFont = (k: string) => headlineFonts[k as FontKey] ?? headlineFonts.finlandica;
+export const siteFont = (k: string) => headlineFonts[k as FontKey] ?? headlineFonts.openSans;
 
 /** Inline style for the hero photo, from the owner's fit / zoom / position settings. */
 export const heroImageStyle = (st: Settings) => ({

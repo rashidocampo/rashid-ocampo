@@ -517,7 +517,7 @@ function SiteContent({ group }: { group: Group }) {
       </div>
       <div>
         <label className={label} htmlFor="headlineFont">Body and general website font</label>
-        <select id="headlineFont" className="field" value={s.headlineFont in headlineFonts ? s.headlineFont : "finlandica"} onChange={(e) => setS({ ...s, headlineFont: e.target.value })}>
+        <select id="headlineFont" className="field" value={s.headlineFont in headlineFonts ? s.headlineFont : "openSans"} onChange={(e) => setS({ ...s, headlineFont: e.target.value })}>
           {Object.entries(headlineFonts).map(([k, f]) => <option key={k} value={k}>{f.label}</option>)}
         </select>
         <div className="mt-4">

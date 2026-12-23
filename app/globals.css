@@ -1,5 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Bungee+Inline&display=swap");
 @import "tailwindcss";
+@import "@fontsource-variable/open-sans/wght.css";
+@import "@fontsource-variable/open-sans/wght-italic.css";
 @import "@fontsource-variable/newsreader/standard.css";
 @import "@fontsource-variable/newsreader/standard-italic.css";
 @import "@fontsource-variable/literata/standard.css";
